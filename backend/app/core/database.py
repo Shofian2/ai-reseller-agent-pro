@@ -4,7 +4,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
-env_db_url = (os.getenv("DATABASE_URL") or "").strip()
+env_db_url = (os.getenv("DATABASE_URL") or "").strip().strip("'\"")
+if env_db_url.startswith("psql "):
+    env_db_url = env_db_url[5:].strip().strip("'\"")
 
 if env_db_url:
     if env_db_url.startswith("postgres://"):
