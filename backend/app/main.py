@@ -1,4 +1,5 @@
-﻿import csv
+﻿import base64
+import csv
 import io
 import os
 import random
@@ -70,7 +71,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-UPLOAD_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
+IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
+UPLOAD_DIR = "/tmp/uploads" if IS_VERCEL else os.path.join(os.path.dirname(os.path.dirname(__file__)), "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
@@ -770,11 +772,28 @@ async def upload_product_image(
             detail="Format file harus .jpg, .jpeg, .png, atau .webp",
         )
 
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="File gambar kosong")
+    if len(content) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Ukuran gambar maksimal 2 MB")
+
+    if IS_VERCEL:
+        mime_map = {
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".png": "image/png",
+            ".webp": "image/webp",
+        }
+        mime = mime_map.get(ext, "image/jpeg")
+        encoded = base64.b64encode(content).decode("ascii")
+        return {"image_url": f"data:{mime};base64,{encoded}"}
+
     filename = f"{uuid.uuid4().hex}{ext}"
     file_path = os.path.join(UPLOAD_DIR, filename)
 
     with open(file_path, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
+        buffer.write(content)
 
     return {"image_url": f"http://127.0.0.1:8000/uploads/{filename}"}
 

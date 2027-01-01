@@ -28,7 +28,7 @@ class Product(Base):
     stock = Column(Integer, default=0)
     supplier_name = Column(String(150), default="")
     supplier_url = Column(String(500), default="")
-    image_url = Column(String(500), default="")
+    image_url = Column(Text, default="")
     variants = Column(String(500), default="")
     status = Column(String(30), default="active")
     is_visible = Column(Boolean, default=True)
