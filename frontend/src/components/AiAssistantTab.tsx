@@ -41,7 +41,7 @@ interface Props {
 export default function AiAssistantTab({
   products,
   token,
-  apiBase = "http://127.0.0.1:8000",
+  apiBase = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, ""),
 }: Props) {
   const [selectedProductId, setSelectedProductId] = useState<number>(
     products[0]?.id ?? 0

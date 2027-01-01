@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AiAssistantTab from "../../components/AiAssistantTab";
 
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
 
 interface StoreInfo {
   id: number;
