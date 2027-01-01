@@ -848,3 +848,11 @@ def export_orders_csv(
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+# --- AUTO CREATE TABLES (NEON POSTGRESQL / SQLITE) ---
+import app.models.order  # noqa: F401
+import app.models.product  # noqa: F401
+import app.models.store  # noqa: F401
+import app.models.user  # noqa: F401
+from app.core.database import Base as _DbBase, engine as _db_engine
+_DbBase.metadata.create_all(bind=_db_engine)
